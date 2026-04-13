@@ -10,14 +10,14 @@
         </a>
 
         {{-- CENTER SEARCH (Desktop) --}}
-        {{-- <div class="hidden md:block flex-1 max-w-md lg:max-w-lg mx-6">
+        <div class="hidden md:block flex-1 max-w-md lg:max-w-lg mx-6">
             <form action="{{ auth()->check() && auth()->user()->role == 'user' ? route('dashboard-user') : route('guest') }}" method="GET" class="relative">
                 <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <i class="fa-solid fa-magnifying-glass text-gray-400 text-sm"></i>
                 </div>
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul buku atau penulis..." class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-full text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all">
             </form>
-        </div> --}}
+        </div>
 
         {{-- RIGHT MENU & MOBILE TOGGLE --}}
         <div class="flex items-center gap-4 lg:gap-6">

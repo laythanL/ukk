@@ -15,9 +15,9 @@
             <p class="text-gray-500 mt-2">Mengatur data akun pengguna dan aksesibilitas</p>
         </div>
 
-        <!-- <a href="{{ route('tambah_U') }}" class="bg-gray-900 text-white px-5 py-2.5 rounded hover:bg-black transition-colors text-sm font-medium flex items-center gap-2">
+        <a href="{{ route('tambah_U') }}" class="bg-gray-900 text-white px-5 py-2.5 rounded hover:bg-black transition-colors text-sm font-medium flex items-center gap-2">
             <i class="fa-solid fa-plus"></i> Tambah User
-        </a> -->
+        </a>
     </div>
 
     {{-- SUCCESS ALERT --}}
@@ -75,18 +75,18 @@
 
                         <td class="py-4 px-6 text-center">
                             <div class="flex justify-center gap-3">
-                                <!-- <a href="{{ route('edit_U', $u->id) }}" class="text-gray-500 hover:text-gray-900 transition-colors font-medium border-b border-transparent hover:border-gray-900 pb-0.5">
+                                <a href="{{ route('edit_U', $u->id) }}" class="text-gray-500 hover:text-gray-900 transition-colors font-medium border-b border-transparent hover:border-gray-900 pb-0.5">
                                     Edit
                                 </a>
-                                @if(auth()->id() !== $u->id) -->
-                                <span class="text-gray-300">|</span>
-                                <form action="{{ route('hapus_U', $u->id) }}" method="POST" class="inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" onclick="return confirm('Yakin ingin menghapus user ini?')" class="text-gray-500 hover:text-red-600 transition-colors font-medium border-b border-transparent hover:border-red-600 pb-0.5">
-                                        Hapus
-                                    </button>
-                                </form>
+                                @if(auth()->id() !== $u->id)
+                                    <span class="text-gray-300">|</span>
+                                    <form action="{{ route('hapus_U', $u->id) }}" method="POST" class="inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" onclick="return confirm('Yakin ingin menghapus user ini?')" class="text-gray-500 hover:text-red-600 transition-colors font-medium border-b border-transparent hover:border-red-600 pb-0.5">
+                                            Hapus
+                                        </button>
+                                    </form>
                                 @endif
                             </div>
                         </td>

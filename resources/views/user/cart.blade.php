@@ -3,7 +3,7 @@
 @section('title', 'Keranjang Belanja')
 
 @section('content')
-<div class="max-w-5xl mx-auto px-6 lg:px-8 py-10">
+<div class="max-w-6xl mx-auto px-6 lg:px-8 py-10">
     
     <div class="mb-8 border-b border-gray-200 pb-6">
         <h1 class="text-3xl font-bold text-gray-900">Keranjang Belanja</h1>
@@ -24,68 +24,81 @@
     @endif
 
     @if($carts->count() > 0)
-        <div class="flex flex-col lg:flex-row gap-12 items-start">
+        <div class="flex flex-col lg:flex-row gap-12 items-start" id="cart-container">
             
             {{-- CART ITEMS CATALOG --}}
             <div class="w-full lg:w-2/3">
-                <div class="grid grid-cols-12 gap-4 pb-4 border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase tracking-widest hidden sm:grid">
-                    <div class="col-span-6">Buku</div>
-                    <div class="col-span-2 text-right">Harga</div>
-                    <div class="col-span-2 text-center">Jumlah</div>
-                    <div class="col-span-2 text-right">Aksi</div>
-                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[600px] border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-100 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">
+                                <th class="pb-4 text-left font-bold">Buku</th>
+                                <th class="pb-4 text-right font-bold">Harga</th>
+                                <th class="pb-4 text-center font-bold">Jumlah</th>
+                                <th class="pb-4 text-right font-bold">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cart-items" class="divide-y divide-gray-50">
+                            @php $total = 0; $totalItems = 0; @endphp
+                            @foreach($carts as $cart)
+                            @php 
+                                $subtotal = $cart->book->harga * $cart->qty; 
+                                $total += $subtotal; 
+                                $totalItems += $cart->qty;
+                            @endphp
+                            <tr class="cart-item group transition-colors hover:bg-gray-50/50" data-id="{{ $cart->id }}" data-price="{{ $cart->book->harga }}" data-stok="{{ $cart->book->stok }}">
+                                {{-- Book Info --}}
+                                <td class="py-6 pr-4">
+                                    <div class="flex items-center gap-5">
+                                        <div class="relative shrink-0">
+                                            @if($cart->book->cover_buku)
+                                                <img src="{{ asset('cover/'.$cart->book->cover_buku) }}" alt="cover" class="w-16 aspect-[3/4] object-cover rounded-lg shadow-sm border border-gray-100 transition-transform group-hover:scale-[1.02]">
+                                            @else
+                                                <div class="w-16 aspect-[3/4] bg-gray-50 rounded-lg border border-gray-100 flex items-center justify-center text-gray-300">
+                                                    <i class="fa-solid fa-image text-xl"></i>
+                                                </div>
+                                            @endif
+                                        </div>
+                                        <div class="min-w-0">
+                                            <h3 class="font-bold text-gray-900 text-base leading-none mb-1.5 truncate">{{ $cart->book->judul }}</h3>
+                                            <p class="text-gray-500 text-sm mb-2 truncate">{{ $cart->book->penulis }}</p>
+                                            <div class="flex items-center gap-2">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-500 uppercase tracking-tight">
+                                                    Stok: <span class="item-stok ml-1 text-gray-900">{{ $cart->book->stok }}</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
 
-                <div class="divide-y divide-gray-100">
-                    @php $total = 0; @endphp
-                    @foreach($carts as $cart)
-                    @php $subtotal = $cart->book->harga * $cart->qty; $total += $subtotal; @endphp
-                    <div class="py-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
-                        
-                        {{-- Book Info --}}
-                        <div class="col-span-1 sm:col-span-6 flex items-start gap-4">
-                            @if($cart->book->cover_buku)
-                                <img src="{{ asset('cover/'.$cart->book->cover_buku) }}" alt="cover" class="w-20 aspect-[3/4] object-cover rounded shadow-sm border border-gray-200">
-                            @else
-                                <div class="w-20 aspect-[3/4] bg-gray-100 rounded border border-gray-200 flex items-center justify-center text-gray-400">
-                                    <i class="fa-solid fa-image text-xl"></i>
-                                </div>
-                            @endif
-                            <div>
-                                <h3 class="font-bold text-gray-900 text-base leading-tight mb-1">{{ $cart->book->judul }}</h3>
-                                <p class="text-gray-500 text-sm mb-2">{{ $cart->book->penulis }}</p>
-                                <span class="text-xs text-gray-500 border border-gray-200 px-2 py-1 rounded">
-                                    Stok: {{ $cart->book->stok }}
-                                </span>
-                            </div>
-                        </div>
+                                {{-- Price --}}
+                                <td class="py-6 text-right align-middle px-4">
+                                    <span class="text-gray-900 font-bold text-base leading-none inline-block min-w-[100px]">Rp {{ number_format($cart->book->harga, 0, ',', '.') }}</span>
+                                </td>
 
-                        {{-- Price --}}
-                        <div class="col-span-1 sm:col-span-2 text-gray-900 font-semibold sm:text-right">
-                            <span class="sm:hidden text-gray-500 font-normal mr-2">Harga:</span>
-                            Rp {{ number_format($cart->book->harga, 0, ',', '.') }}
-                        </div>
+                                {{-- Quantity --}}
+                                <td class="py-6 text-center align-middle px-4">
+                                    <div class="inline-flex items-center border border-gray-200 rounded-xl overflow-hidden h-10 bg-white shadow-sm transition-all focus-within:ring-2 focus-within:ring-gray-100">
+                                        <button type="button" onclick="changeQty('{{ $cart->id }}', -1)" class="w-9 h-full flex items-center justify-center bg-gray-50 hover:bg-gray-100 text-gray-500 transition-colors active:bg-gray-200">
+                                            <i class="fa-solid fa-minus text-[10px]"></i>
+                                        </button>
+                                        <input type="number" id="qty-{{ $cart->id }}" value="{{ $cart->qty }}" min="1" max="{{ $cart->book->stok }}" readonly class="w-11 h-full text-center border-none p-0 text-sm text-gray-900 bg-transparent font-bold focus:ring-0 [&::-webkit-inner-spin-button]:appearance-none">
+                                        <button type="button" onclick="changeQty('{{ $cart->id }}', 1)" class="w-9 h-full flex items-center justify-center bg-gray-50 hover:bg-gray-100 text-gray-500 transition-colors active:bg-gray-200">
+                                            <i class="fa-solid fa-plus text-[10px]"></i>
+                                        </button>
+                                    </div>
+                                </td>
 
-                        {{-- Quantity --}}
-                        <div class="col-span-1 sm:col-span-2 flex items-center sm:justify-center">
-                            <span class="sm:hidden text-gray-500 font-normal mr-2">Jumlah:</span>
-                            <div class="bg-gray-50 px-4 py-2 rounded font-medium text-gray-900 border border-gray-200 text-sm">
-                                {{ $cart->qty }}
-                            </div>
-                        </div>
-
-                        {{-- Action --}}
-                        <div class="col-span-1 sm:col-span-2 flex justify-start sm:justify-end">
-                            <form action="{{ route('cart.remove', $cart->id) }}" method="POST">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-sm text-gray-400 hover:text-red-600 font-medium transition-colors border-b border-transparent hover:border-red-600 pb-0.5">
-                                    Hapus
-                                </button>
-                            </form>
-                        </div>
-
-                    </div>
-                    @endforeach
+                                {{-- Action --}}
+                                <td class="py-6 text-right align-middle">
+                                    <button type="button" onclick="removeCart('{{ $cart->id }}')" class="inline-flex items-center justify-center w-10 h-10 rounded-xl text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all duration-200">
+                                        <i class="fa-solid fa-trash-can text-base"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             </div>
             
@@ -97,29 +110,23 @@
                     <div class="space-y-4 mb-6 text-sm">
                         <div class="flex justify-between text-gray-600">
                             <span>Total Barang</span>
-                            <span class="font-medium text-gray-900">{{ $carts->sum('qty') }} item</span>
-                        </div>
-                        <div class="flex justify-between text-gray-600">
-                            <span>Biaya Layanan</span>
-                            <span class="font-medium text-gray-900">Rp 0</span>
+                            <span class="font-medium text-gray-900" id="total-items-badge">{{ $totalItems }} item</span>
                         </div>
                     </div>
 
                     <div class="border-t border-gray-200 pt-6 mb-8">
                         <div class="flex flex-col">
                             <span class="text-xs text-gray-500 uppercase tracking-widest mb-1">Total Tagihan</span>
-                            <span class="text-2xl font-bold text-gray-900">
+                            <span class="text-2xl font-bold text-gray-900" id="total-price-badge">
                                 Rp {{ number_format($total, 0, ',', '.') }}
                             </span>
                         </div>
                     </div>
                     
-                    <form action="{{ route('checkout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="w-full bg-gray-900 text-white font-medium py-4 rounded-lg hover:bg-black transition-colors">
-                            Bayar Sekarang
-                        </button>
-                    </form>
+                    <a href="{{ route('checkout.page') }}" id="btn-checkout" class="w-full flex justify-center bg-gray-900 text-white font-medium py-4 rounded-lg hover:bg-black transition-colors">
+                        Lanjut ke Pembayaran
+                    </a>
+                    
                     <div class="mt-4 text-center">
                         <a href="{{ route('dashboard-user') }}" class="text-gray-500 hover:text-gray-900 font-medium animate-under text-sm underline underline-offset-4">
                             Lanjut Belanja
@@ -128,6 +135,18 @@
                 </div>
             </div>
         </div>
+        
+        <div id="empty-state" class="hidden border border-gray-200 border-dashed rounded-2xl py-24 text-center">
+            <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-300">
+                <i class="fa-solid fa-bag-shopping text-3xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-3 block font-sans">Keranjang Masih Kosong</h2>
+            <p class="text-gray-500 mb-8 max-w-sm mx-auto">Anda belum menambahkan buku apapun. Mari temukan buku menarik hari ini.</p>
+            <a href="{{ route('dashboard-user') }}" class="inline-block bg-white border border-gray-200 text-gray-900 font-semibold px-8 py-3 rounded-lg hover:bg-gray-50 transition-colors">
+                Jelajahi Katalog
+            </a>
+        </div>
+
     @else
         <div class="border border-gray-200 border-dashed rounded-2xl py-24 text-center">
             <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-300">
@@ -141,4 +160,101 @@
         </div>
     @endif
 </div>
+
+<script>
+    const formatIDR = (number) => {
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number).replace('Rp', 'Rp ').replace(',00', '');
+    }
+
+    const recalculateTotal = () => {
+        let total = 0;
+        let totalItems = 0;
+        const items = document.querySelectorAll('.cart-item');
+        
+        items.forEach(item => {
+            const id = item.dataset.id;
+            const price = parseInt(item.dataset.price);
+            const qty = parseInt(document.getElementById(`qty-${id}`).value);
+            total += price * qty;
+            totalItems += qty;
+        });
+
+        document.getElementById('total-items-badge').innerText = `${totalItems} item`;
+        document.getElementById('total-price-badge').innerText = formatIDR(total);
+
+        if (items.length === 0) {
+            document.getElementById('cart-container').style.display = 'none';
+            document.getElementById('empty-state').classList.remove('hidden');
+        }
+    }
+
+    const changeQty = async (id, delta) => {
+        const input = document.getElementById(`qty-${id}`);
+        let currentQty = parseInt(input.value);
+        const itemRow = document.querySelector(`.cart-item[data-id="${id}"]`);
+        const maxStok = parseInt(itemRow.dataset.stok);
+
+        let newQty = currentQty + delta;
+        if (newQty < 1) newQty = 1;
+        if (newQty > maxStok) newQty = maxStok;
+
+        if (newQty === currentQty) return;
+
+        input.value = newQty;
+        recalculateTotal();
+
+        try {
+            const response = await fetch("{{ url('/user/cart/update') }}/" + id, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ qty: newQty })
+            });
+            const data = await response.json();
+            if (!data.success) {
+                // revert if failed
+                input.value = currentQty;
+                recalculateTotal();
+                alert(data.message || 'Gagal mengubah jumlah');
+            }
+        } catch (err) {
+            input.value = currentQty;
+            recalculateTotal();
+            console.error(err);
+        }
+    }
+
+    const removeCart = async (id) => {
+        if (!confirm('Apakah Anda yakin ingin menghapus buku ini dari keranjang?')) return;
+
+        const itemRow = document.querySelector(`.cart-item[data-id="${id}"]`);
+        
+        try {
+            const response = await fetch("{{ url('/user/cart/remove') }}/" + id, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                }
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                itemRow.remove();
+                recalculateTotal();
+            } else {
+                alert(data.message || 'Gagal menghapus item');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Gagal menghapus item');
+        }
+    }
+</script>
 @endsection

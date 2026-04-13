@@ -101,7 +101,21 @@ class BookController extends Controller
      */
     public function update(Request $request, string $id)
     {
-         $book = Book::findOrFail($id);
+        $book = Book::findOrFail($id);
+
+        $request->validate([
+            'id_kategori' => 'required',
+            'judul' => 'required',
+            'penulis' => 'required',
+            'penerbit' => 'required',
+            'tahun_terbit' => 'required',
+            'isbn' => 'required|unique:books,isbn,' . $id,
+            'deskripsi' => 'required',
+            'stok' => 'required|integer|min:0',
+            'harga' => 'required|integer|min:0',
+            'cover_buku' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
+        ]);
+
         $nama_file = $book->cover_buku;
         if ($request->hasFile('cover_buku')) {
             $file = $request->file('cover_buku');

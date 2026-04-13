@@ -45,7 +45,7 @@ class UserController extends Controller
             'alamat' => $request->alamat,
             'role' => 'user',
         ]);
-         return redirect()->route('user.index')->with('success', 'User berhasil dibuat');
+         return redirect()->route('user')->with('success', 'User berhasil dibuat');
     }
 
     /**
@@ -99,7 +99,7 @@ class UserController extends Controller
 
         $user->update($data);
     
-        return redirect()->route('user.index')->with('success', 'User berhasil diupdate');
+        return redirect()->route('user')->with('success', 'User berhasil diupdate');
 
 
     }
@@ -114,6 +114,6 @@ class UserController extends Controller
         $user->delete();
 
 
-        return redirect()->route('user.index')->with('success','User berhasil dihapus');
+        return redirect()->route('user')->with('success','User berhasil dihapus');
     }
 }

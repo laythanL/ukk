@@ -103,9 +103,11 @@ Route::middleware(['auth','user'])->group(function(){
     // Cart
     Route::get('/user/cart', [App\Http\Controllers\CartController::class, 'index'])->name('cart.index');
     Route::post('/user/cart/add/{id}', [App\Http\Controllers\CartController::class, 'add'])->name('cart.add');
+    Route::put('/user/cart/update/{id}', [App\Http\Controllers\CartController::class, 'updateQty'])->name('cart.update');
     Route::delete('/user/cart/remove/{id}', [App\Http\Controllers\CartController::class, 'remove'])->name('cart.remove');
 
     // Checkout & History
+    Route::get('/user/checkout', [App\Http\Controllers\OrderController::class, 'checkoutPage'])->name('checkout.page');
     Route::post('/user/checkout', [App\Http\Controllers\OrderController::class, 'checkout'])->name('checkout');
     Route::get('/user/orders', [App\Http\Controllers\OrderController::class, 'history'])->name('order.history');
 

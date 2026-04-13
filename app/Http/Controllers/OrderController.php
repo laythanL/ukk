@@ -12,12 +12,34 @@ use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
-    public function checkout()
+    public function checkoutPage()
     {
         $carts = Cart::where('user_id', Auth::id())->with('book')->get();
 
         if ($carts->isEmpty()) {
-            return redirect()->back()->with('error', 'Keranjang Anda kosong!');
+            return redirect()->route('cart.index')->with('error', 'Keranjang Anda kosong!');
+        }
+
+        $total = 0;
+        foreach($carts as $cart) {
+            $total += $cart->qty * $cart->book->harga;
+        }
+
+        return view('user.checkout', compact('carts', 'total'));
+    }
+    public function checkout(Request $request)
+    {
+        $request->validate([
+            'nama_pembeli' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'alamat' => 'required|string',
+            'metode_pembayaran' => 'required|string',
+        ]);
+
+        $carts = Cart::where('user_id', Auth::id())->with('book')->get();
+
+        if ($carts->isEmpty()) {
+            return redirect()->route('cart.index')->with('error', 'Keranjang Anda kosong!');
         }
 
         DB::beginTransaction();
@@ -34,7 +56,11 @@ class OrderController extends Controller
             $order = Order::create([
                 'user_id' => Auth::id(),
                 'total_price' => $totalPrice,
-                'status' => 'pending' // pending
+                'status' => 'pending', // pending
+                'nama_pembeli' => $request->nama_pembeli,
+                'email' => $request->email,
+                'alamat' => $request->alamat,
+                'metode_pembayaran' => $request->metode_pembayaran,
             ]);
 
             foreach ($carts as $cart) {

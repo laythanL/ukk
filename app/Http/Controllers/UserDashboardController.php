@@ -13,8 +13,10 @@ class UserDashboardController extends Controller
         $query = Book::with('kategori')->latest();
 
         if ($request->has('search')) {
-            $query->where('judul', 'like', '%' . $request->search . '%')
+            $query->where(function($q) use ($request) {
+                $q->where('judul', 'like', '%' . $request->search . '%')
                   ->orWhere('penulis', 'like', '%' . $request->search . '%');
+            });
         }
 
         $books = $query->get();
